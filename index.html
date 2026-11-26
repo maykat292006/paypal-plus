@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayPal Plus – Concept Prototype</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0b2e6b;--blue:#1f5fd6;--blue2:#2f74ea;--sky:#eaf1fd;
+    --venmo:#1a8cff;--xoom:#0f8f8a;--honey:#f07a1a;--bt:#0b1736;
+    --ink:#0f1b33;--muted:#6b7690;--line:#e7ebf3;--bg:#f4f6fb;--card:#fff;
+    --green:#14864a;--red:#c8372d;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#1d2230;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 12px;-webkit-font-smoothing:antialiased}
+  .caption{color:#9aa3b8;font-size:12px;margin-top:14px;text-align:center}
+  .phone{width:390px;height:844px;background:#000;border-radius:54px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.5);flex-shrink:0}
+  .screen{position:relative;width:100%;height:100%;background:var(--bg);border-radius:43px;overflow:hidden;display:flex;flex-direction:column}
+  @media (max-width:420px){body{padding:0}.phone{width:100vw;height:100vh;border-radius:0;padding:0}.screen{border-radius:0}.caption{display:none}}
+  .status{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:600;background:#fff}
+  .island{width:110px;height:30px;background:#000;border-radius:20px}
+  header{flex-shrink:0;background:#fff;padding:6px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;font-size:20px;color:var(--navy);letter-spacing:-.3px;flex:1;min-width:0}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .business header,.business .status{background:var(--bt);color:#fff;border-color:#1c2a52}
+  .business .brand{color:#fff}.business .brand small{color:#8fa3cf}
+  .iconbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:none;border:none;color:inherit;cursor:pointer;position:relative}
+  .iconbtn svg{width:20px;height:20px}
+  .dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:none;cursor:pointer}
+  .business .avatar{background:#fff;color:var(--bt)}
+  main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 24px}
+  main::-webkit-scrollbar{display:none}
+  nav{flex-shrink:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 6px 22px}
+  .business nav{background:var(--bt);border-color:#1c2a52}
+  nav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#8a93a8;cursor:pointer;padding:4px 0}
+  nav button svg{width:22px;height:22px}
+  nav button.on{color:var(--blue)}
+  .business nav button{color:#7183ad}.business nav button.on{color:#fff}
+  .label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+  .label:first-child{margin-top:2px}
+  .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(15,27,51,.05);margin-bottom:12px;min-width:0}
+  .row{display:flex;align-items:center;gap:12px;min-width:0}
+  .between{justify-content:space-between}
+  .grow{flex:1;min-width:0}
+  .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h2{font-size:17px;font-weight:700}
+  .sub{font-size:12px;color:var(--muted)}
+  .link{color:var(--blue);font-size:13px;font-weight:600;background:none;border:none;cursor:pointer}
+  .pills{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scroll-padding:16px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
+  .pill.on{border-color:var(--blue);background:var(--sky)}
+  .badge{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0}
+  .hero{border-radius:22px;padding:20px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:34px solid rgba(255,255,255,.07)}
+  .hero .kicker{font-size:11px;font-weight:700;letter-spacing:1.3px;opacity:.85}
+  .hero h1{font-size:28px;line-height:1.1;margin:10px 0 8px;letter-spacing:-.5px}
+  .hero p{font-size:14px;opacity:.9;line-height:1.4}
+  .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}
+  .btn{border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn.white{background:#fff;color:var(--navy)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.full{width:100%;justify-content:center;padding:13px}
+  .bal{font-size:32px;font-weight:800;margin-top:16px;letter-spacing:-.5px}
+  .tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+  .tx:last-child{border-bottom:none}
+  .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+  .tag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;letter-spacing:.4px;vertical-align:middle;margin-left:4px}
+  .t-PayPal{background:#e3ecfc;color:var(--blue)}.t-Venmo{background:#e1f0ff;color:#0a6fd6}.t-Xoom{background:#ddf3f1;color:var(--xoom)}
+  .hp{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;background:#fff1e3;color:#b65406;padding:2px 7px;border-radius:6px}
+  .amt{font-weight:700;font-size:14px;text-align:right;flex-shrink:0}
+  .pos{color:var(--green)}
+  .chip{font-size:11px;font-weight:700;color:var(--blue);background:var(--sky);border:none;border-radius:8px;padding:3px 8px;margin-top:4px;cursor:pointer}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:#fff;border-radius:16px;padding:14px;min-width:0}
+  .stat .v{font-size:22px;font-weight:800;margin-top:4px}
+  .seg{display:flex;background:#e6eaf2;border-radius:12px;padding:3px;margin-bottom:14px;gap:2px}
+  .seg button{flex:1;border:none;background:none;padding:8px 4px;border-radius:10px;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font-size:14px;margin-bottom:10px;background:#fff}
+  .filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .rates{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scroll-padding:16px}
+  .rates::-webkit-scrollbar{display:none}
+  .rate{flex:0 0 31%;background:#fff;border-radius:16px;padding:12px;border:2px solid transparent;cursor:pointer;text-align:left}
+  .rate.on{background:var(--xoom);color:#fff}
+  .rate .v{font-size:20px;font-weight:800;margin:4px 0 2px}
+  .field{background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;color:var(--ink)}
+  .field .sub{margin-bottom:4px}
+  .field .row input{flex:1;min-width:0;border:none;font-size:26px;font-weight:800;outline:none;background:none;color:var(--ink);width:100%}
+  .cur{font-weight:700;font-size:14px;background:var(--bg);padding:5px 9px;border-radius:8px;flex-shrink:0}
+  .opt{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .opt:last-child{border-bottom:none}
+  .oi{width:34px;height:34px;border-radius:10px;background:#e6f5f3;color:var(--xoom);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+  .stores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .store{background:#fff;border-radius:14px;padding:10px 4px;text-align:center;font-size:11px;font-weight:600;min-width:0}
+  .store .ava{margin:0 auto 6px;width:34px;height:34px}
+  .store .sub{font-size:10px}
+  .prod{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .prod:last-child{border-bottom:none}
+  .ppbtn{background:#ffc439;color:#13284f;border:none;border-radius:999px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+  .toggle{width:44px;height:26px;border-radius:999px;background:#cfd6e4;border:none;position:relative;cursor:pointer;flex-shrink:0;transition:.2s}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:var(--blue)}.toggle.on::after{left:21px}
+  .listrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .listrow:last-child{border-bottom:none}
+  .live{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;background:#dff3e7;color:var(--green)}
+  .setup{background:#fff3d6;color:#9a6700}
+  .menu{position:absolute;top:96px;right:14px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:6px;width:230px;z-index:30;color:var(--ink)}
+  .menu button{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:none;background:none;border-radius:10px;cursor:pointer;text-align:left;font-size:14px;font-weight:600;color:var(--ink)}
+  .menu button:hover{background:var(--bg)}
+  .menu .check{margin-left:auto;color:var(--blue);font-weight:800}
+  .overlay{position:absolute;inset:0;background:rgba(10,18,40,.45);z-index:40;display:flex;align-items:flex-end}
+  .sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:18px 16px 30px;max-height:88%;overflow-y:auto;color:var(--ink)}
+  .sheet input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:15px;margin-top:6px}
+  .person{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;border:1.5px solid var(--line);margin-top:8px;cursor:pointer}
+  .person.on{border-color:var(--blue);background:var(--sky)}
+  .tick{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid #c6cedd;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+  .person.on .tick{background:var(--blue);border-color:var(--blue)}
+  .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#13203d;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:60;width:max-content;max-width:86%;text-align:center;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .bcard{background:#13224a;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+  .business main{background:#eef1f8}
+  .swatch{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #cfd6e4;cursor:pointer}
+  .swatch.on{box-shadow:0 0 0 2.5px var(--ink)}
+  .preview{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fafbfe}
+  .paybtn{width:100%;border:none;padding:11px;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer}
+  .contacts{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px}
+  .contacts::-webkit-scrollbar{display:none}
+  .ct{flex-shrink:0;background:none;border:2px solid transparent;border-radius:16px;padding:6px 4px;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:64px;color:var(--ink)}
+  .ct.on{border-color:var(--blue);background:var(--sky)}
+  .amtbox{display:flex;align-items:center;justify-content:center;gap:2px;margin:18px 0 6px;font-size:44px;font-weight:800;color:var(--ink)}
+  .amtbox input{border:none!important;font-size:44px!important;font-weight:800;width:2ch;max-width:220px;text-align:left;padding:0!important;margin:0!important;outline:none;background:none}
+  .sumrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .sumrow:last-of-type{border-bottom:none}
+  .sumrow span:first-child{color:var(--muted)}
+  .sumrow span:last-child{font-weight:700;text-align:right}
+  .okc{width:68px;height:68px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:800;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  .sheet{animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .faceid{width:70px;height:70px;border-radius:18px;border:3px solid var(--blue);margin:16px auto;display:grid;place-items:center;font-size:30px;animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .plus{color:var(--blue2)}.business .plus{color:#8fb4ff}
+  .xsrc{flex:1;min-width:0;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;text-align:left;cursor:pointer;color:var(--ink)}
+  .xsrc.on{border-color:var(--xoom);background:#e6f5f3}
+  .deal{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;background:#fff}
+  .btx{display:inline-flex;align-items:center;gap:5px;background:#0b1736;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 8px 3px 3px;border-radius:7px}
+  .btx b{background:#fff;color:#0b1736;width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px}
+  .rpt{font-size:10px;font-weight:800;color:#14864a;background:#dff3e7;padding:3px 8px;border-radius:7px}
+  .bell{border:none;background:var(--bg);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;color:var(--muted);margin-top:4px}
+  .bell.on{background:#fff1e3;color:#b65406}
+  .concept{display:none;background:#fff3d6;color:#7a4a00;font-size:10.5px;font-weight:700;text-align:center;padding:5px 8px;flex-shrink:0}
+  @media (max-width:420px){.concept{display:block}.status{display:none}}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#9fc0ff;line-height:1.6;display:block;white-space:pre;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+  <div class="concept">Student concept for a class case study · not affiliated with PayPal · all data is mock</div>
+  <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+  <header id="header"></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div class="toast" id="toast"></div>
+  <div id="layer"></div>
+</div></div>
+<div class="caption">PayPal Plus concept prototype for a case analysis presentation · all names, balances and rates are mock data</div>
+
+<script>
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
+  act:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+  plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 16-4 4M16 8l4-4M7 13l4 4 6-6-4-4z"/></svg>',
+  bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/></svg>',
+  send:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>'
+};
+const SVC = {
+  PayPal:{c:'#1f5fd6',l:'P'}, Venmo:{c:'#1a8cff',l:'V'}, Xoom:{c:'#0f8f8a',l:'X'}, Honey:{c:'#f07a1a',l:'h'}
+};
+const PALETTE = ['#2b3a67','#7b3fe4','#d14a7a','#14864a','#c86b12','#0f8f8a','#1f5fd6','#b3362b'];
+const colorFor = s => PALETTE[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%PALETTE.length];
+const initials = s => s.replace(/[^A-Za-z .]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const money = n => (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const S = {
+  mode:'personal', tab:'home', svc:'PayPal', bizTab:'dash',
+  actSeg:'tx', actFilter:'All', q:'', moreSeg:'subs',
+  paypal:2840.25, venmo:312.80, points:5904,
+  cur:'MXN', send:200, xsrc:'PayPal', payCur:'USD',
+  interests:['Fitness','Beauty','Home'],
+  deals:[{m:'Northwind Outfitters',cat:'Fitness',t:'15% off running gear',mine:true,views:12480,red:1132,aud:'Repeat customers',act:false},{m:'Ulta Beauty',cat:'Beauty',t:'$10 off orders over $50',aud:'Repeat customers'},{m:'Wayfair',cat:'Home',t:'Free shipping and 5× points'},{m:'Expedia',cat:'Travel',t:'8% back on hotels'},{m:'ASOS',cat:'Fashion',t:'20% off the new season'},{m:'Best Buy',cat:'Tech',t:'$25 off headphones'}],
+  dform:{what:'trail shoes',pct:20,cat:'Fitness',aud:'Repeat'},
+  brand:'#1f5fd6', corners:'round',
+  methods:{Cards:true,PayPal:true,Venmo:true,'Apple Pay':true,'Google Pay':false},
+  txns:[
+    {n:'Nike',s:'PayPal',d:'Running shoes',day:'Today',a:-129.99,pts:390},
+    {n:'Eden F.',s:'Venmo',d:'Dinner last night',day:'Today',a:42.00},
+    {n:'Netflix',s:'PayPal',d:'Monthly subscription',day:'Today',a:-15.49},
+    {n:'Sephora',s:'PayPal',d:'Skincare order',day:'Yesterday',a:-86.40,pts:259},
+    {n:'Maya K.',s:'Venmo',d:'Coffee and cab',day:'Yesterday',a:-25.00},
+    {n:'Mom · Mexico',s:'Xoom',d:'Sent MXN 3,408 · bank deposit',day:'Yesterday',a:-200.00},
+    {n:'Acme Market',s:'PayPal',d:'Groceries',day:'Yesterday',a:-68.24}
+  ],
+  groups:[
+    {name:'Ski weekend',members:['Eden F.','Adrian P.','Maya K.'],log:[
+      {t:'exp',what:'Ski gear at Adidas',amt:160,by:'You',part:['You','Eden F.','Adrian P.','Maya K.'],day:'Nov 13',pts:480},
+      {t:'exp',what:'Cabin rental',amt:240,by:'You',part:['You','Eden F.','Adrian P.','Maya K.'],day:'Nov 14'},
+      {t:'exp',what:'Gas',amt:60,by:'Eden F.',part:['You','Eden F.','Adrian P.','Maya K.'],day:'Nov 15'},
+      {t:'settle',who:'Maya K.',dir:'in',amt:100,day:'Nov 17'}]},
+    {name:'Movie night',members:['Miriam Z.','Izzy H.'],log:[
+      {t:'exp',what:'Movie tickets',amt:25,by:'You',part:['You','Miriam Z.','Izzy H.'],day:'Nov 18'},
+      {t:'settle',who:'Izzy H.',dir:'in',amt:25/3,day:'Nov 19'}]},
+    {name:'Apartment',members:['Miriam Z.'],log:[
+      {t:'exp',what:'Internet bill',amt:60,by:'Miriam Z.',part:['You','Miriam Z.'],day:'Nov 10'}]}
+  ],
+  gOpen:null,
+  transfers:[{n:'Mom, Mexico',d:'Delivered · Nov 20',a:'MXN 3,408'},{n:'Rafael, Philippines',d:'In progress · arrives today',a:'PHP 5,612'},{n:'Anita, India',d:'Delivered · Nov 12',a:'INR 8,321'}],
+  subs:[{n:'Netflix',p:15.49,on:true,next:'in 2 days',soon:true},{n:'Spotify',p:11.99,on:true,next:'in 3 days',soon:true},{n:'Adobe Creative Cloud',p:19.99,on:true,next:'Dec 9'},{n:'Cloud storage 200GB',p:2.99,on:true,next:'Dec 14'},{n:'Gym membership',p:13.33,on:false,next:'Jan 2'}],
+  newGroup:{name:'',people:[],what:'',amt:''},
+  f:{}
+};
+const RATES = {MXN:{r:17.04,c:'Mexico'},INR:{r:83.21,c:'India'},PHP:{r:56.12,c:'Philippines'},GTQ:{r:7.73,c:'Guatemala'}};
+
+const $ = id => document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- personal screens ---------- */
+function txRow(t){
+  return `<div class="tx"><div class="ava" style="background:${colorFor(t.n)}">${initials(t.n)}</div>
+  <div class="grow"><div class="ellip" style="font-weight:600;font-size:14px">${t.n}<span class="tag t-${t.s}">${t.s.toUpperCase()}</span></div>
+  <div class="sub ellip">${t.pending?'<b style="color:#9a6700">Pending · </b>':''}${t.d}</div>${t.pts?`<span class="hp">+${t.pts} Honey pts</span>`:''}</div>
+  <div><div class="amt ${t.a>0?'pos':''}">${t.a>0?'+':''}${money(t.a)}</div>${t.a<0&&t.s!=='Xoom'&&!t.pending?`<button class="chip" data-a="split" data-n="${t.n}">Split</button>`:''}</div></div>`;
+}
+function srcName(k){return k==='PayPal'?'PayPal Cash':'Venmo balance'}
+function soonBlock(){
+  const soon=S.subs.map((s,i)=>[s,i]).filter(([s])=>s.on&&s.soon);
+  if(!soon.length) return '';
+  return `<div class="label">Renewing soon</div><div class="card" style="border:1.5px solid #cfe0ff">${soon.map(([s,i])=>`<div class="listrow"><div class="ava" style="background:${colorFor(s.n)}">${s.n[0]}</div><div class="grow"><div style="font-weight:600;font-size:14px" class="ellip">${s.n} · ${money(s.p)}</div><div class="sub">Charges ${s.next} from PayPal Cash</div></div><button class="chip" style="margin:0" data-a="keepsub" data-i="${i}">Keep</button><button class="chip" style="margin:0;background:#fde8e6;color:var(--red)" data-a="cancelsub" data-i="${i}">Cancel</button></div>`).join('')}</div>`;
+}
+function groupPts(){let t=0;S.groups.forEach(g=>g.log.forEach(x=>{if(x.t==='exp'&&x.pts&&x.part.includes('You'))t+=Math.round(x.pts/x.part.length)}));return t}
+function homePayPal(){
+  const drop=PRODUCTS[0];
+  return `<div class="hero" style="background:linear-gradient(140deg,#0b2e6b,#2f74ea)">
+    <div class="kicker">● PAYPAL PLUS</div><h1>Good morning, Alex</h1>
+    <p>PayPal, Venmo, Xoom and Honey in one account, each making the others more useful.</p>
+    <div class="sub" style="color:#cfe0ff;margin-top:16px">PayPal Cash</div>
+    <div class="bal" style="margin-top:2px">${money(S.paypal)}</div>
+    <div class="btns"><button class="btn white" data-a="send">${I.send} Send</button><button class="btn ghost" data-a="request">↓ Request</button><button class="btn ghost" data-a="go" data-t="wallet">Wallet</button></div></div>
+  ${soonBlock()}
+  <div class="label">From your Honey Droplist</div>
+  <div class="card" style="background:#fff6ec"><div class="row"><div class="ava" style="background:${colorFor(drop.b)};border-radius:12px">${drop.b[0]}</div><div class="grow"><div class="sub">Price drop · ${drop.b}</div><div style="font-weight:700;font-size:14px" class="ellip">${drop.n}</div><div style="font-size:13px;font-weight:700">${money(drop.p)} <span class="sub" style="text-decoration:line-through">${money(drop.was)}</span></div></div><button class="ppbtn" data-a="buy" data-i="0">Buy with PayPal</button></div></div>
+  <div class="label">PayPal and Venmo, together</div>
+  <div class="card"><div class="row between"><h2>Recent activity</h2><button class="link" data-a="go" data-t="activity">View all</button></div>
+  ${S.txns.slice(0,5).map(txRow).join('')}</div>
+  <div class="card" style="background:#fff6ec"><div class="row between"><div><div class="label" style="margin:0 0 4px;color:#b65406">Honey points</div><div style="font-size:26px;font-weight:800">${S.points.toLocaleString()}</div><div class="sub">Earned by paying with PayPal at Honey stores</div></div><div class="badge" style="background:var(--honey);width:44px;height:44px;font-size:20px">h</div></div>
+  <button class="link" style="margin-top:10px" data-a="svc" data-s="Honey">Open Honey →</button></div>`;
+}
+function homeVenmo(){
+  const friends=['Eden F.','Adrian P.','Maya K.','Miriam Z.','Izzy H.'];
+  return `<div class="hero" style="background:linear-gradient(140deg,#0a5fc2,#1a8cff)">
+    <div class="kicker">● PAYMENTS WITH FRIENDS</div><h1>Split the good times</h1>
+    <p>Pay friends, split bills and keep shared plans square, right inside PayPal Plus.</p>
+    <div class="row" style="gap:8px;margin-top:14px;position:relative;z-index:1">${friends.map(f=>`<div style="text-align:center;font-size:10px"><div class="ava" style="background:${colorFor(f)};border:2px solid #fff;width:36px;height:36px">${initials(f)}</div>${f.split(' ')[0]}</div>`).join('')}</div>
+    <div class="btns"><button class="btn white" data-a="request">${I.send} Pay or request</button><button class="btn ghost" data-a="newgroup">+ New group</button></div>
+    <div class="sub" style="color:#d4e8ff;margin-top:14px">Venmo balance · ${money(S.venmo)}</div></div>
+  <div class="label">Venmo × Xoom</div>
+  <div class="card"><div class="row"><div class="badge" style="background:var(--xoom);width:38px;height:38px">X</div><div class="grow"><div style="font-weight:700;font-size:14px">Send internationally</div><div class="sub">Use your Venmo balance to send money abroad through Xoom.</div></div><button class="chip" style="margin:0;background:#ddf3f1;color:var(--xoom)" data-a="venmoabroad">Send</button></div></div>
+  <div class="label">Venmo × Honey</div>
+  <div class="card" style="background:#fff6ec"><div class="row"><div class="badge" style="background:var(--honey);width:38px;height:38px">h</div><div class="grow"><div style="font-weight:700;font-size:14px">Group shopping rewards</div><div class="sub">Split a purchase from a Honey store with your group and everyone earns points.</div></div></div>
+  <div class="row between" style="margin-top:10px"><div style="font-size:13px"><b>${groupPts().toLocaleString()} pts</b> <span class="sub">earned from your groups</span></div><button class="link" data-a="gogroups">Your groups →</button></div></div>
+  <div class="label">Venmo activity</div>
+  <div class="card"><div class="row between"><h2>Friends feed</h2><button class="link" data-a="go" data-t="activity">All activity</button></div>
+  ${S.txns.filter(t=>t.s==='Venmo').map(txRow).join('')}</div>
+  <div class="label">From PayPal</div>
+  <div class="card"><h2>Split a recent payment</h2><div class="sub" style="margin-bottom:4px">Every PayPal purchase has a Split button that sends Venmo requests.</div>
+  ${S.txns.filter(t=>t.s==='PayPal'&&t.a<0).slice(0,2).map(txRow).join('')}</div>`;
+}
+function homeXoom(){
+  const R=RATES[S.cur], recv=(Number(S.send)||0)*R.r;
+  return `<div class="label">Today's rates · 1 USD equals</div>
+  <div class="rates">${Object.entries(RATES).map(([k,v])=>`<button class="rate ${k===S.cur?'on':''}" data-a="cur" data-c="${k}"><div style="font-size:12px;font-weight:700">${k}</div><div class="v">${v.r}</div><div style="font-size:11px;opacity:.75">${v.c}</div></button>`).join('')}</div>
+  <div class="hero" style="background:linear-gradient(140deg,#0b3b4a,#0f8f8a)">
+    <div class="kicker">● SEND MONEY ABROAD</div><h1>The world feels closer</h1>
+    <p>Pay with PayPal Cash or your Venmo balance. Your family gets it in minutes.</p>
+    <div class="field" style="position:relative;z-index:1"><div class="sub">You send</div><div class="row"><input id="sendAmt" type="number" inputmode="decimal" value="${S.send}"><span class="cur">USD</span></div></div>
+    <div class="field" style="position:relative;z-index:1"><div class="sub">They receive in ${R.c}</div><div class="row"><div id="recv" class="grow ellip" style="font-size:26px;font-weight:800">${recv.toLocaleString('en-US',{maximumFractionDigits:0})}</div><span class="cur">${S.cur}</span></div></div>
+    <div class="field" style="position:relative;z-index:1"><div class="sub">Pay with</div><div class="row" style="gap:8px">${['PayPal','Venmo'].map(k=>`<button class="xsrc ${S.xsrc===k?'on':''}" data-a="xsrc" data-s="${k}"><span class="badge" style="background:${SVC[k].c};width:24px;height:24px;font-size:11px">${SVC[k].l}</span><span class="grow"><span style="display:block" class="ellip">${k==='PayPal'?'PayPal Cash':'Venmo'}</span><span class="sub">${money(k==='PayPal'?S.paypal:S.venmo)}</span></span></button>`).join('')}</div></div>
+    <button class="btn white full" style="margin-top:12px;position:relative;z-index:1" data-a="xsend">Send with Xoom</button></div>
+  <div class="label">Delivery</div>
+  <div class="card"><h2 style="margin-bottom:2px">How they receive</h2>
+    <div class="opt"><div class="oi">⌂</div><div class="grow"><div style="font-weight:600;font-size:14px">Bank deposit</div><div class="sub">Within minutes</div></div></div>
+    <div class="opt"><div class="oi">$</div><div class="grow"><div style="font-weight:600;font-size:14px">Cash pickup</div><div class="sub">Same day at partner locations</div></div></div>
+    <div class="opt"><div class="oi">▯</div><div class="grow"><div style="font-weight:600;font-size:14px">Mobile top-up</div><div class="sub">Instant reload</div></div></div></div>
+  <div class="label">Recent</div>
+  <div class="card"><h2 style="margin-bottom:2px">Transfers</h2>${S.transfers.map(t=>`<div class="opt"><div class="grow"><div style="font-weight:600;font-size:14px" class="ellip">${t.n}</div><div class="sub">${t.d}</div></div><div class="amt">${t.a}</div></div>`).join('')}</div>`;
+}
+const STORES=[['Adidas','4 pts/$'],['ASOS','4 pts/$'],['Wayfair','3 pts/$'],['Expedia','5 pts/$'],['Ulta Beauty','3 pts/$'],['Home Depot','2 pts/$'],['H&M','3 pts/$'],['LEGO','4 pts/$']];
+const PRODUCTS=[{n:'Trail running shoes',b:'Nike',p:107.99,was:120.00,code:'RUN15',al:true},{n:'Noise-cancelling headphones',b:'Best Buy',p:348.00,was:399.99,code:'AUDIO20',al:true},{n:'Linen sofa, 3-seater',b:'Wayfair',p:749.00,was:849.00,code:'HOME10',al:false}];
+const INTERESTS=['Fitness','Beauty','Home','Travel','Fashion','Tech'];
+function dealCard(dl,i,preview){
+  const repeat=(dl.aud||'').startsWith('Repeat');
+  return `<div class="deal"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap"><span class="btx"><b>B</b>BRAINTREE EXCLUSIVE</span>${repeat?'<span class="rpt">↻ Repeat customer deal</span>':''}</div>
+  <div class="row"><div class="ava" style="background:${colorFor(dl.m)};border-radius:12px">${dl.m[0]}</div><div class="grow"><div class="sub ellip">${dl.m}</div><div style="font-weight:700;font-size:15px;line-height:1.25">${dl.t}</div><div class="sub">Because you picked <b>${dl.cat}</b> · pay with PayPal</div></div>
+  ${preview?'':`<button class="ppbtn" style="${dl.act?'background:#dff3e7;color:var(--green)':''}" data-a="activate" data-i="${i}">${dl.act?'Active ✓':'Activate'}</button>`}</div>
+  ${repeat?'<div class="sub" style="margin-top:6px">You\'ve shopped here before, so this store sent you a thank-you offer.</div>':''}</div>`;
+}
+function homeHoney(){
+  const deals=S.deals.map((d,i)=>[d,i]).filter(([d])=>S.interests.includes(d.cat));
+  return `<div class="hero" style="background:linear-gradient(140deg,#ffcf5c,#ffb13b);color:#2a1a00">
+    <div class="kicker" style="color:#8a4b00">● HONEY, CONNECTED TO PAYPAL</div><h1>Save while you shop</h1>
+    <p>Pay with PayPal at a participating store and points land here automatically. No codes, no extra steps.</p>
+    <div style="background:rgba(255,255,255,.55);border-radius:16px;padding:12px 14px;margin-top:14px;position:relative;z-index:1"><div class="sub" style="color:#7a4a00;font-weight:700">HONEY POINTS</div><div style="font-size:28px;font-weight:800">${S.points.toLocaleString()}</div><div class="sub" style="color:#7a4a00">About ${money(S.points/100)} in PayPal credit</div></div></div>
+  <div class="label">Braintree exclusives for you</div>
+  <div class="card"><div class="sub" style="margin-bottom:8px">Deals that stores using Braintree offer only on Honey, matched to the interests you picked when you signed up. Tap to change.</div>
+  <div class="filters">${INTERESTS.map(c=>`<button class="${S.interests.includes(c)?'on':''}" data-a="interest" data-v="${c}">${c}</button>`).join('')}</div>
+  ${deals.length?deals.map(([d,i])=>dealCard(d,i)).join(''):'<div class="sub">Pick an interest to see deals.</div>'}</div>
+  <div class="label">Droplist</div>
+  <div class="card"><h2 style="margin-bottom:2px">Your wishlist, watched</h2><div class="sub" style="margin-bottom:4px">We notify you when an item drops in price or gets a coupon. Buy it straight through PayPal.</div>
+  ${PRODUCTS.map((p,i)=>`<div class="prod"><div class="ava" style="background:${colorFor(p.b)};border-radius:12px">${p.b[0]}</div><div class="grow"><div class="sub">${p.b}</div><div style="font-weight:600;font-size:14px;line-height:1.25">${p.n}</div><div style="font-size:13px;font-weight:700">${money(p.p)} <span class="sub" style="text-decoration:line-through">${money(p.was)}</span></div><div class="sub">Coupon ${p.code} found</div><button class="bell ${p.al?'on':''}" data-a="bell" data-i="${i}">${p.al?'🔔 Sale alerts on':'🔕 Alerts off'}</button></div><button class="ppbtn" data-a="buy" data-i="${i}">Buy with PayPal</button></div>`).join('')}</div>
+  <div class="label">Earn points when you pay with PayPal</div>
+  <div class="stores">${STORES.map(([n,p])=>`<div class="store"><div class="ava" style="background:${colorFor(n)}">${n[0]}</div><div class="ellip">${n}</div><div class="sub">${p}</div></div>`).join('')}</div>`;
+}
+function screenHome(){
+  const pills=Object.entries(SVC).map(([k,v])=>`<button class="pill ${S.svc===k?'on':''}" data-a="svc" data-s="${k}"><span class="badge" style="background:${v.c}">${v.l}</span>${k}</button>`).join('');
+  const body={PayPal:homePayPal,Venmo:homeVenmo,Xoom:homeXoom,Honey:homeHoney}[S.svc]();
+  return `<div class="label">Your apps · one PayPal Plus account</div><div class="pills">${pills}</div>${body}`;
+}
+function screenWallet(){
+  const hv=S.points/100,total=S.paypal+S.venmo+hv;
+  const acct=(n,v,l,c,s,tab)=>`<div class="card"><div class="row between"><div><div class="label" style="margin:0 0 4px">${n}</div><div style="font-size:24px;font-weight:800">${v}</div><div class="sub">${s}</div></div><button class="badge" style="background:${c};border:none;cursor:pointer;width:38px;height:38px" data-a="svc" data-s="${tab}">${l}</button></div></div>`;
+  return `<div class="hero" style="background:linear-gradient(140deg,#0b2e6b,#2f74ea)"><div class="kicker">WALLET</div><div class="bal" style="margin-top:6px">${money(total)}</div><p>Total across PayPal, Venmo and Honey</p>
+  <div class="btns"><button class="btn white" data-a="addmoney">+ Add money</button><button class="btn ghost" data-a="tobank">Transfer to bank</button></div></div>
+  ${acct('PayPal Cash',money(S.paypal),'P','#1f5fd6','Available now','PayPal')}
+  ${acct('Venmo balance',money(S.venmo),'V','#1a8cff','Pay friends instantly','Venmo')}
+  ${acct('Honey points',S.points.toLocaleString()+' pts','h','#f07a1a','Worth '+money(hv)+' in PayPal credit','Honey')}
+  <div class="label">Linked</div><div class="card">
+  <div class="listrow"><div class="ava" style="background:#2b3a67;border-radius:10px">B</div><div class="grow"><div style="font-weight:600;font-size:14px">Chequing ••4821</div><div class="sub">Bank account</div></div></div>
+  <div class="listrow"><div class="ava" style="background:#7b3fe4;border-radius:10px">C</div><div class="grow"><div style="font-weight:600;font-size:14px">Visa ••6411</div><div class="sub">Credit card</div></div></div></div>`;
+}
+function screenActivity(){
+  const seg=`<div class="seg"><button class="${S.actSeg==='tx'?'on':''}" data-a="actseg" data-v="tx">Transactions</button><button class="${S.actSeg==='groups'?'on':''}" data-a="actseg" data-v="groups">Shared groups</button></div>`;
+  if(S.actSeg==='tx'){
+    const list=S.txns.filter(t=>(S.actFilter==='All'||t.s===S.actFilter)&&(t.n+t.d).toLowerCase().includes(S.q.toLowerCase()));
+    const days=[...new Set(list.map(t=>t.day))];
+    return `<h2 style="font-size:24px;margin-bottom:12px">Activity</h2>${seg}
+    <input class="search" id="q" placeholder="Search PayPal, Venmo and Xoom" value="${S.q}">
+    <div class="filters">${['All','PayPal','Venmo','Xoom'].map(f=>`<button class="${S.actFilter===f?'on':''}" data-a="filter" data-v="${f}">${f}</button>`).join('')}</div>
+    ${days.length?days.map(d=>`<div class="label">${d}</div><div class="card">${list.filter(t=>t.day===d).map(txRow).join('')}</div>`).join(''):'<div class="card sub">No matching activity.</div>'}`;
+  }
+  if(S.gOpen!==null) return groupDetail(S.groups[S.gOpen],S.gOpen);
+  let owed=0,owe=0,out=0,done=0;
+  S.groups.forEach(g=>{g.members.forEach(m=>{const b=gbal(g,m);if(b>0)owed+=b;if(b<0)owe-=b;if(b)out++});done+=g.log.filter(x=>x.t==='settle').length});
+  return `<h2 style="font-size:24px;margin-bottom:12px">Activity</h2>${seg}
+  <div class="grid2"><div class="stat"><div class="sub">You are owed</div><div class="v pos">${money(owed)}</div></div><div class="stat"><div class="sub">You owe</div><div class="v" style="color:var(--red)">${money(owe)}</div></div>
+  <div class="stat"><div class="sub">Outstanding</div><div class="v">${out}</div></div><div class="stat"><div class="sub">Settled</div><div class="v">${done}</div></div></div>
+  <button class="btn primary full" style="margin:12px 0" data-a="newgroup">+ Create a group</button>
+  ${S.groups.map((g,gi)=>{const n=gnet(g),ex=g.log.filter(x=>x.t==='exp').length;
+    return `<div class="card" style="cursor:pointer" data-a="opengroup" data-g="${gi}"><div class="row between"><div class="grow"><div class="sub">${g.members.length+1} people · ${ex} expense${ex===1?'':'s'}</div><h2 class="ellip">${g.name}</h2></div><span class="sub" style="font-size:20px">›</span></div>
+    <div class="row between" style="margin-top:10px"><div class="row" style="gap:0">${['You',...g.members].map((m,i)=>`<div class="ava" style="background:${m==='You'?'#0b2e6b':colorFor(m)};width:28px;height:28px;font-size:10px;border:2px solid #fff;margin-left:${i?-8:0}px">${m==='You'?'AR':initials(m)}</div>`).join('')}</div>
+    <div style="font-weight:700;font-size:13px;color:${n>0?'var(--green)':n<0?'var(--red)':'var(--muted)'}">${n>0?'You’re owed '+money(n):n<0?'You owe '+money(-n):'Settled up'}</div></div></div>`}).join('')}`;
+}
+function groupDetail(g,gi){
+  const n=gnet(g), gp=g.log.filter(x=>x.t==='exp'&&x.pts&&x.part.includes('You')).reduce((a,x)=>a+Math.round(x.pts/x.part.length),0);
+  return `<button class="link" style="margin-bottom:10px" data-a="closegroup">‹ All groups</button>
+  <div class="hero" style="background:linear-gradient(140deg,#0a5fc2,#1a8cff)"><div class="kicker">● SHARED GROUP · ${g.members.length+1} PEOPLE</div><h1>${g.name}</h1>
+  <p>${n>0?'You’re owed '+money(n)+' overall':n<0?'You owe '+money(-n)+' overall':'Everyone is settled up'}</p>
+  ${gp?`<div style="margin-top:8px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);display:inline-block;padding:4px 10px;border-radius:8px;position:relative;z-index:1">Group shopping rewards: +${gp} Honey pts for you</div>`:''}
+  <div class="btns"><button class="btn white" data-a="addexp">+ Add expense</button><button class="btn ghost" data-a="addperson">+ Add person</button></div></div>
+  <div class="card"><h2 style="margin-bottom:2px">Balances</h2>
+  ${g.members.map(m=>{const b=gbal(g,m);return `<div class="listrow"><div class="ava" style="background:${colorFor(m)};width:32px;height:32px;font-size:11px">${initials(m)}</div><div class="grow"><div style="font-weight:600;font-size:14px">${m}</div>
+   <div class="sub" style="color:${b>0?'var(--green)':b<0?'var(--red)':'var(--muted)'}">${b>0?'Owes you '+money(b):b<0?'You owe '+money(-b):'Settled up'}</div></div>
+   ${b>0?`<button class="chip" style="margin:0" data-a="remind" data-n="${m}">Remind</button><button class="chip" style="margin:0;background:#dff3e7;color:var(--green)" data-a="gpaid" data-m="${m}">Mark paid</button>`
+    :b<0?`<button class="chip" style="margin:0;background:var(--blue);color:#fff" data-a="gpay" data-m="${m}">Pay ${money(-b)}</button>`:'<span class="live">SETTLED</span>'}</div>`}).join('')}</div>
+  <div class="label">History</div>
+  <div class="card">${g.log.length?[...g.log].reverse().map(x=>x.t==='exp'
+   ?`<div class="listrow"><div class="oi" style="background:${x.pts?'#fff1e3':'#e1f0ff'};color:${x.pts?'#b65406':'#0a6fd6'}">${x.pts?'h':'$'}</div><div class="grow"><div style="font-weight:600;font-size:14px" class="ellip">${x.what}</div><div class="sub">${x.by==='You'?'You':x.by} paid · split ${x.part.length} ways · ${money(x.amt/x.part.length)} each</div>${x.pts?`<span class="hp">+${Math.round(x.pts/x.part.length)} Honey pts each</span>`:''}</div><div style="text-align:right"><div class="amt">${money(x.amt)}</div><div class="sub">${x.day}</div></div></div>`
+   :`<div class="listrow"><div class="oi" style="background:#dff3e7;color:var(--green)">✓</div><div class="grow"><div style="font-weight:600;font-size:14px">${x.dir==='in'?x.who+' paid you':'You paid '+x.who}</div><div class="sub">Settled · ${x.day}</div></div><div class="amt pos">${money(x.amt)}</div></div>`).join(''):'<div class="sub">No expenses yet. Add the first one.</div>'}</div>`;
+}
+function gbal(g,m){
+  let b=0;
+  g.log.forEach(x=>{
+    if(x.t==='exp'){const sh=x.amt/x.part.length; if(x.by==='You'&&x.part.includes(m)) b+=sh; if(x.by===m&&x.part.includes('You')) b-=sh;}
+    else if(x.who===m){ b+= x.dir==='in'?-x.amt:x.amt; }
+  });
+  return Math.abs(b)<0.005?0:b;
+}
+function gnet(g){return g.members.reduce((a,m)=>a+gbal(g,m),0)}
+function drawExp(){
+  const f=S.f,g=S.groups[S.gOpen],everyone=['You',...g.members],sh=f.part.length?(Number(f.amt)||0)/f.part.length:0;
+  const chipP=(m,on,a)=>`<button class="ct ${on?'on':''}" data-a="${a}" data-p="${m}"><div class="ava" style="background:${m==='You'?'#0b2e6b':colorFor(m)}">${m==='You'?'AR':initials(m)}</div>${m==='You'?'You':m.split(' ')[0]}</button>`;
+  sheet(`${head('Add expense')}
+  <input id="ewhat" placeholder="What was it? e.g. Groceries" value="${f.what}">
+  <div class="amtbox">$<input id="famt" type="number" inputmode="decimal" placeholder="0" value="${f.amt}"></div>
+  <div class="label">Paid by</div><div class="contacts">${everyone.map(m=>chipP(m,f.by===m,'eby')).join('')}</div>
+  <div class="label">Split between</div><div class="contacts">${everyone.map(m=>chipP(m,f.part.includes(m),'epart')).join('')}</div>
+  <div class="listrow" style="padding:12px 0 4px"><div class="badge" style="background:var(--honey)">h</div><div class="grow"><div style="font-weight:600;font-size:14px">Bought at a Honey store</div><div class="sub">Everyone splitting earns Honey points</div></div><button class="toggle ${f.honey?'on':''}" data-a="ehoney" aria-label="Honey store"></button></div>
+  ${sum([['People splitting',f.part.length],['Each person’s share',money(sh)],...(f.honey?[['Honey points each',`<span style="color:#b65406">+${f.part.length?Math.round((Number(f.amt)||0)*3/f.part.length):0}</span>`]]:[])])}
+  <button class="btn primary full" style="margin-top:12px" data-a="saveexp">Add expense</button>`);
+}
+function readDeal(){if($('dwhat'))S.dform.what=$('dwhat').value}
+function readExp(){if($('ewhat'))S.f.what=$('ewhat').value;if($('famt'))S.f.amt=$('famt').value}
+function drawAddPerson(){
+  const g=S.groups[S.gOpen],avail=CONTACTS.filter(c=>!g.members.includes(c));
+  sheet(`${head('Add person')}${avail.length?avail.map(p=>`<div class="person" data-a="dopadd" data-p="${p}"><div class="ava" style="background:${colorFor(p)};width:30px;height:30px;font-size:11px">${initials(p)}</div><span style="font-weight:600;font-size:14px">${p}</span><span class="sub" style="margin-left:auto">Add</span></div>`).join('')
+   :'<div class="sub">Everyone in your contacts is already in this group.</div>'}<div class="sub" style="margin-top:12px">New people are included in expenses added from now on.</div>`);
+}
+function screenMore(){
+  const seg=`<div class="seg"><button class="${S.moreSeg==='subs'?'on':''}" data-a="moreseg" data-v="subs">Subscriptions</button><button class="${S.moreSeg==='alerts'?'on':''}" data-a="moreseg" data-v="alerts">Droplist alerts</button><button class="${S.moreSeg==='set'?'on':''}" data-a="moreseg" data-v="set">Settings</button></div>`;
+  let body='';
+  if(S.moreSeg==='subs'){
+    const on=S.subs.filter(s=>s.on),tot=on.reduce((a,s)=>a+s.p,0);
+    body=`<div class="hero" style="background:linear-gradient(140deg,#0b2e6b,#2f74ea)"><div class="kicker">ALL YOUR SUBSCRIPTIONS</div><div class="bal" style="margin-top:6px">${money(tot)}<span style="font-size:15px;font-weight:600">/month</span></div><p>${on.length} active, ${S.subs.length-on.length} paused · ${money(tot*12)} a year</p><p style="margin-top:6px;font-size:12.5px">We notify you 3 days before every charge so you can cancel in time.</p></div>
+    ${soonBlock()}
+    <div class="card"><h2>Manage</h2>${S.subs.map((s,i)=>`<div class="listrow"><div class="ava" style="background:${colorFor(s.n)}">${s.n[0]}</div><div class="grow"><div style="font-weight:600;font-size:14px" class="ellip">${s.n}</div><div class="sub">${money(s.p)}/mo · ${s.on?'next charge '+s.next:'paused'}</div></div><button class="toggle ${s.on?'on':''}" data-a="sub" data-i="${i}" aria-label="Toggle ${s.n}"></button></div>`).join('')}</div>`;
+  } else if(S.moreSeg==='alerts'){
+    body=`<div class="card">${[['Price drop on a Droplist item','Trail running shoes fell to $107.99',0],['Coupon found','AUDIO20 takes $51.99 off headphones',1],['Honey points added','+259 pts from your Sephora order',-1],['Price drop on a Droplist item','Linen sofa fell to $749.00',2]].map(([a,b,i])=>`<div class="listrow" ${i>=0?`style="cursor:pointer" data-a="buy" data-i="${i}"`:''}><div class="ava" style="background:var(--honey)">h</div><div class="grow"><div style="font-weight:600;font-size:14px">${a}</div><div class="sub">${b}</div></div>${i>=0?'<span class="chip" style="margin:0">Buy</span>':''}</div>`).join('')}</div>`;
+  } else {
+    body=`<div class="card">${['Personal info','Login and security','Payments and banks','Notifications','Help and contact'].map(x=>`<div class="listrow" style="cursor:pointer" data-a="setting" data-n="${x}"><div class="grow" style="font-weight:600;font-size:14px">${x}</div><span class="sub">›</span></div>`).join('')}</div>
+    <div class="card"><div class="listrow"><div class="grow"><div style="font-weight:600;font-size:14px">Switch to Business</div><div class="sub">Braintree payments and Honey deals</div></div><button class="link" data-a="mode" data-v="business">Switch</button></div></div>`;
+  }
+  return `<h2 style="font-size:24px;margin-bottom:12px">More</h2>${seg}${body}`;
+}
+
+/* ---------- business (Braintree) screens ---------- */
+function bizDash(){
+  const pts=[1.21,1.28,1.25,1.34,1.39,1.36,1.47,1.52,1.58,1.63,1.71,1.84];
+  const w=310,h=110,max=1.9,min=1.1;
+  const xy=pts.map((v,i)=>[i*(w/(pts.length-1)),h-(v-min)/(max-min)*h]);
+  const line=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const mix=[['PayPal',29,'#1f5fd6'],['Venmo',12,'#5fb0ff'],['Cards via Braintree',47,'#0b1736'],['Apple Pay',12,'#9aa3b8']];
+  return `<div class="bcard"><div class="sub" style="color:#8fa3cf;font-weight:700;letter-spacing:1px">NORTHWIND OUTFITTERS · LAST 30 DAYS</div><div style="font-size:12.5px;color:#b9c6e4;margin-top:2px">PayPal and Braintree payments in one dashboard</div><div style="font-size:30px;font-weight:800;margin-top:6px">$1.84M</div><div style="font-size:13px;color:#7fe0a8">Sales · +8.2% vs. prior 30 days</div></div>
+  <div class="grid2"><div class="stat"><div class="sub">Refunds</div><div class="v">$12,480</div><div class="sub">0.7% of sales</div></div><div class="stat"><div class="sub">Transaction fees</div><div class="v">$41,230</div><div class="sub">2.2% of sales</div></div>
+  <div class="stat"><div class="sub">Approval rate</div><div class="v">96.8%</div><div class="sub pos">+0.6 pts</div></div><div class="stat"><div class="sub">Disputes</div><div class="v">0.31%</div><div class="sub pos">−0.04 pts</div></div></div>
+  <div class="card" style="margin-top:12px"><div class="label" style="margin-top:0">Payment mix</div><h2>How customers paid</h2>
+  <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0">${mix.map(([,p,c])=>`<div style="width:${p}%;background:${c}"></div>`).join('')}</div>
+  ${mix.map(([n,p,c])=>`<div class="row between" style="font-size:13px;padding:3px 0"><span class="row" style="gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${c};flex-shrink:0"></span>${n}</span><b>${p}%</b></div>`).join('')}</div>
+  <div class="card"><div class="label" style="margin-top:0">Customer insights</div><h2>Who's buying</h2>
+  ${[['Repeat customers','34% of orders','Up 5 pts since launching Honey deals'],['Top shopper interest','Fitness','From Honey sign-up interests'],['Average order, PayPal Plus shoppers','$96','vs. $71 for card-only shoppers']].map(([a,b,c])=>`<div class="listrow"><div class="grow"><div class="sub">${a}</div><div style="font-weight:800;font-size:16px">${b}</div><div class="sub">${c}</div></div></div>`).join('')}</div>
+  <div class="card"><div class="label" style="margin-top:0">Performance</div><h2>Sales, last 12 weeks</h2>
+  <svg viewBox="-4 -6 ${w+8} ${h+24}" style="width:100%;margin-top:10px"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5fd6" stop-opacity=".25"/><stop offset="1" stop-color="#1f5fd6" stop-opacity="0"/></linearGradient></defs>
+  <path d="${line} L${w} ${h} L0 ${h}Z" fill="url(#g)"/><path d="${line}" fill="none" stroke="#1f5fd6" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="${xy[11][0]}" cy="${xy[11][1]}" r="4" fill="#1f5fd6"/><text x="0" y="${h+16}" font-size="10" fill="#6b7690">Wk 1</text><text x="${w}" y="${h+16}" font-size="10" fill="#6b7690" text-anchor="end">Wk 12</text></svg></div>`;
+}
+function bizCheckout(){
+  const r={sharp:'4px',round:'12px',pill:'999px'}[S.corners];
+  const btnStyle={Cards:`background:${S.brand};color:#fff`,PayPal:'background:#ffc439;color:#13284f','Venmo':'background:#1a8cff;color:#fff','Apple Pay':'background:#000;color:#fff','Google Pay':'background:#fff;color:#111;border:1.5px solid #d5d9e2'};
+  const label={Cards:'Pay with card',PayPal:'PayPal','Venmo':'Venmo','Apple Pay':'Apple Pay','Google Pay':'Google Pay'};
+  const on=Object.keys(S.methods).filter(k=>S.methods[k]);
+  return `<div class="bcard"><div class="sub" style="color:#8fa3cf;font-weight:700;letter-spacing:1px">CHECKOUT STUDIO</div><h2 style="font-size:20px;margin-top:4px">Your brand, your checkout</h2><div class="sub" style="color:#b9c6e4">Changes update the live preview below.</div></div>
+  <div class="card"><div class="label" style="margin-top:0">Brand color</div><div class="row" style="gap:10px">${['#1f5fd6','#0b1736','#14864a','#7b3fe4','#d14a7a'].map(c=>`<button class="swatch ${S.brand===c?'on':''}" style="background:${c}" data-a="brand" data-c="${c}" aria-label="Brand color"></button>`).join('')}</div>
+  <div class="label">Corners</div><div class="seg" style="margin:0">${['sharp','round','pill'].map(c=>`<button class="${S.corners===c?'on':''}" data-a="corners" data-v="${c}">${c[0].toUpperCase()+c.slice(1)}</button>`).join('')}</div>
+  <div class="label">Payment methods</div>${Object.keys(S.methods).map(k=>`<div class="listrow" style="padding:8px 0"><div class="grow" style="font-weight:600;font-size:14px">${k}${k==='PayPal'||k==='Venmo'?' <span class="tag t-PayPal">FROM PAYPAL PLUS</span>':''}</div><button class="toggle ${S.methods[k]?'on':''}" data-a="method" data-k="${k}" aria-label="Toggle ${k}"></button></div>`).join('')}</div>
+  <div class="label">Live preview</div>
+  <div class="preview"><div class="row between"><div style="font-weight:800;color:${S.brand}">Northwind</div><div class="sub">🔒 Secure checkout</div></div>
+  <div class="sub" style="margin-top:10px">Total</div><div style="font-size:24px;font-weight:800">$128.00</div>
+  ${on.length?on.map(k=>`<button class="paybtn" style="${btnStyle[k]};border-radius:${r}" data-a="pay" data-k="${k}">${label[k]}</button>`).join(''):'<div class="sub" style="margin-top:8px">Turn on at least one payment method.</div>'}</div>`;
+}
+function bizHoney(){
+  const f=S.dform, mine=S.deals.filter(d=>d.mine);
+  const prev={m:'Northwind Outfitters',cat:f.cat,t:`${f.pct}% off ${f.what||'your next order'}`};
+  return `<div class="bcard"><div class="sub" style="color:#8fa3cf;font-weight:700;letter-spacing:1px">BRAINTREE × HONEY</div><h2 style="font-size:20px;margin-top:4px">Win repeat customers with Honey</h2><div class="sub" style="color:#b9c6e4;line-height:1.4">Offer a deal only on Honey. It shows with a Braintree Exclusive badge to shoppers who picked a matching interest at sign-up, and you can target repeat customers to bring them back.</div></div>
+  <div class="card"><div class="label" style="margin-top:0">Create a deal</div>
+  <input class="search" id="dwhat" placeholder="What's it on? e.g. trail shoes" value="${f.what}" style="margin-bottom:0">
+  <div class="label">Discount</div><div class="seg" style="margin:0">${[10,15,20,25].map(p=>`<button class="${f.pct===p?'on':''}" data-a="dpct" data-v="${p}">${p}%</button>`).join('')}</div>
+  <div class="label">Show to shoppers interested in</div><div class="filters">${INTERESTS.map(c=>`<button class="${f.cat===c?'on':''}" data-a="dcat" data-v="${c}">${c}</button>`).join('')}</div>
+  <div class="label">Audience</div><div class="seg" style="margin:0">${['Everyone','Repeat','New'].map(a=>`<button class="${f.aud===a?'on':''}" data-a="daud" data-v="${a}">${a} ${a==='Everyone'?'':'customers'}</button>`).join('')}</div>
+  <div class="label">How it looks in Honey</div><div class="preview" style="padding:4px 14px">${dealCard(prev,0,true)}</div>
+  <button class="btn primary full" style="margin-top:14px" data-a="publishdeal">Publish to Honey</button></div>
+  <div class="label">Your live deals</div><div class="card">${mine.map(d=>`<div class="listrow"><div class="grow"><div style="font-weight:600;font-size:14px" class="ellip">${d.t}</div><div class="sub">${d.cat} · ${d.aud} · ${d.views.toLocaleString()} views · ${d.red.toLocaleString()} redeemed</div></div><span class="live">LIVE</span></div>`).join('')}</div>
+  <div class="grid2"><div class="stat"><div class="sub">Honey deal buyers who came back</div><div class="v">38%</div></div><div class="stat"><div class="sub">Return visits vs. other shoppers</div><div class="v">1.6×</div></div></div>`;
+}
+const PCUR={USD:1,MXN:17.04,INR:83.21,PHP:56.12};
+function bizPayouts(){
+  const r=PCUR[S.payCur],usd=S.payCur==='USD';
+  const fmt=v=>S.payCur+' '+(v*r).toLocaleString('en-US',{minimumFractionDigits:usd?2:0,maximumFractionDigits:usd?2:0});
+  const p=[['Nov 24',48210.40,'Paid'],['Nov 23',51882.17,'Paid'],['Nov 22',46033.95,'Paid']];
+  const sellers=[['Lucía’s Ceramics','Mexico','MXN',14820],['Arjun Textiles','India','INR',92340],['Isla Crafts','Philippines','PHP',31205]];
+  return `<div class="bcard"><div class="sub" style="color:#8fa3cf;font-weight:700;letter-spacing:1px">NEXT PAYOUT</div><div style="font-size:28px;font-weight:800;margin-top:6px">${fmt(49415.62)}</div><div class="sub" style="color:#b9c6e4">To your account · tomorrow${usd?'':' · converted by Xoom'}</div></div>
+  <div class="card"><div class="label" style="margin-top:0">Braintree × Xoom</div><h2>Get paid in your local currency</h2><div class="sub" style="margin:2px 0 10px">Choose the currency your payouts arrive in. Xoom handles the conversion.</div>
+  <div class="seg" style="margin:0">${Object.keys(PCUR).map(c=>`<button class="${S.payCur===c?'on':''}" data-a="paycur" data-v="${c}">${c}</button>`).join('')}</div></div>
+  <div class="card"><div class="label" style="margin-top:0">Marketplace sellers</div><h2>Sellers paid abroad</h2><div class="sub" style="margin-bottom:4px">Customer payments are collected through Braintree, and sellers are paid in their own currency through Xoom.</div>
+  ${sellers.map(([n,c,cur,v])=>`<div class="listrow"><div class="oi">X</div><div class="grow"><div style="font-weight:600;font-size:14px" class="ellip">${n}</div><div class="sub">${c} · via Xoom</div></div><div class="amt">${cur} ${v.toLocaleString()}</div></div>`).join('')}</div>
+  <div class="card"><div class="label" style="margin-top:0">Settlement</div><h2>Recent payouts</h2>${p.map(([d,a,s])=>`<div class="listrow"><div class="grow"><div style="font-weight:600;font-size:14px">${fmt(a)}</div><div class="sub">${d}</div></div><span class="live">${s.toUpperCase()}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- overlays ---------- */
+function openMenu(){
+  $('layer').innerHTML=`<div style="position:absolute;inset:0;z-index:29" data-a="close"></div><div class="menu">
+  <div class="sub" style="padding:8px 10px 4px;font-weight:700">Switch account</div>
+  <button data-a="mode" data-v="personal"><span class="avatar" style="width:28px;height:28px;font-size:11px">AR</span>Personal<span class="check">${S.mode==='personal'?'✓':''}</span></button>
+  <button data-a="mode" data-v="business"><span class="avatar" style="width:28px;height:28px;font-size:11px;background:#0b1736;color:#fff">NO</span>Business<span class="check">${S.mode==='business'?'✓':''}</span></button></div>`;
+}
+function openNotifs(){
+  const N=[['h','#f07a1a','Droplist: price drop','Trail running shoes fell to $107.99. Tap to buy with PayPal.','data-a="buy" data-i="0"'],
+   ['P','#1f5fd6','Spotify renews in 3 days','$11.99 from PayPal Cash. Tap to keep or cancel.','data-a="gosubs"'],
+   ['h','#f07a1a','New Honey exclusive for you','15% off running gear at Northwind Outfitters','data-a="gohoney"'],
+   ['V','#1a8cff','Eden F. paid you $42.00','Dinner last night',''],
+   ['X','#0f8f8a','Transfer delivered','Mom, Mexico received MXN 3,408','']];
+  sheet(`<div class="row between" style="margin-bottom:6px"><h2>Notifications</h2><button class="link" data-a="close">Done</button></div>
+  ${N.map(([l,c,a,b,act])=>`<div class="listrow" style="${act?'cursor:pointer':''}" ${act}><div class="badge" style="background:${c}">${l}</div><div class="grow"><div style="font-weight:600;font-size:14px">${a}</div><div class="sub">${b}</div></div>${act?'<span class="sub">›</span>':''}</div>`).join('')}`);
+}
+function openNewGroup(){
+  const g=S.newGroup,people=['Eden F.','Adrian P.','Maya K.','Miriam Z.','Izzy H.'];
+  $('layer').innerHTML=`<div class="overlay" data-a="close"><div class="sheet" data-stop="1"><div class="row between"><h2>New group</h2><button class="link" data-a="close">Cancel</button></div>
+  <input id="gname" placeholder="Group name, e.g. Ski weekend" value="${g.name}">
+  <div class="label">Add people</div>${people.map(p=>`<div class="person ${g.people.includes(p)?'on':''}" data-a="pick" data-p="${p}"><div class="ava" style="background:${colorFor(p)};width:30px;height:30px;font-size:11px">${initials(p)}</div><span style="font-weight:600;font-size:14px">${p}</span><span class="tick">✓</span></div>`).join('')}
+  <div class="label">First expense (optional)</div><div class="row"><input id="gwhat" placeholder="What for?" value="${g.what}" style="flex:2"><input id="gamt" type="number" placeholder="$0.00" value="${g.amt}" style="flex:1;min-width:0"></div>
+  <button class="btn primary full" style="margin-top:16px" data-a="creategroup">Create group</button></div></div>`;
+}
+function closeLayer(){ $('layer').innerHTML=''; }
+
+/* ---------- real pop-up flows ---------- */
+const CONTACTS=['Eden F.','Adrian P.','Maya K.','Miriam Z.','Izzy H.'];
+function fitAmt(){const i=$('famt');if(i)i.style.width=(Math.max(1,i.value.length)+0.6)+'ch'}
+function sheet(html){ $('layer').innerHTML=`<div class="overlay" data-a="close"><div class="sheet" data-stop="1">${html}</div></div>`; fitAmt(); }
+const head=(t,back)=>`<div class="row between" style="margin-bottom:10px">${back?`<button class="link" data-a="${back}">‹ Back</button>`:'<span></span>'}<h2>${t}</h2><button class="link" data-a="close">Cancel</button></div>`;
+const sum=rows=>`<div class="card" style="background:var(--bg);box-shadow:none;margin-top:10px">${rows.map(([a,b])=>`<div class="sumrow"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+function success(title,lines,color='#14864a'){
+  sheet(`<div style="text-align:center;padding:20px 0 4px"><div class="okc" style="background:${color}">✓</div><h2 style="font-size:22px;margin-top:14px">${title}</h2>${lines.map(l=>`<div class="sub" style="font-size:14px;margin-top:6px;line-height:1.4">${l}</div>`).join('')}</div><button class="btn primary full" style="margin-top:22px" data-a="close">Done</button>`);
+  rerender();
+}
+function readFlow(){const f=S.f;if($('famt'))f.amt=$('famt').value;if($('fnote'))f.note=$('fnote').value}
+const contactsRow=()=>`<div class="contacts">${CONTACTS.map(c=>`<button class="ct ${S.f.to===c?'on':''}" data-a="fto" data-p="${c}"><div class="ava" style="background:${colorFor(c)}">${initials(c)}</div>${c.split(' ')[0]}</button>`).join('')}</div>`;
+const srcRow=k=>{const bal=k==='PayPal'?S.paypal:S.venmo;return `<div class="person ${S.f.src===k?'on':''}" data-a="fsrc" data-s="${k}"><div class="badge" style="background:${SVC[k].c}">${SVC[k].l}</div><div><div style="font-weight:600;font-size:14px">${srcName(k)}</div><div class="sub">${money(bal)} available</div></div><span class="tick">✓</span></div>`};
+
+function openSendReq(mode){
+  S.f.mode=mode; const f=S.f;
+  sheet(`${head(mode==='send'?'Send money':'Request money')}
+  <div class="label" style="margin-top:4px">${mode==='send'?'Send to':'Request from'}</div>${contactsRow()}
+  <div class="amtbox">$<input id="famt" type="number" inputmode="decimal" placeholder="0" value="${f.amt}"></div>
+  <input id="fnote" placeholder="What's it for?" value="${f.note}">
+  ${mode==='send'?`<div class="label">Pay with</div>${srcRow('PayPal')}${srcRow('Venmo')}`
+   :`<div class="sub" style="margin-top:10px;line-height:1.4">Sent as a Venmo request. They can pay from either their PayPal or Venmo balance.</div>`}
+  <button class="btn primary full" style="margin-top:16px" data-a="${mode==='send'?'sendreview':'doreq'}">${mode==='send'?'Review':'Send request'}</button>`);
+}
+function validFlow(maxBal){
+  const f=S.f,a=Number(f.amt);
+  if(!f.to){toast('Choose who it’s for');return false}
+  if(!(a>0)){toast('Enter an amount');return false}
+  if(maxBal!==undefined&&a>maxBal){toast('Not enough in that balance');return false}
+  return true;
+}
+function openSplit(name){
+  const t=S.txns.find(x=>x.n===name); S.f={people:[],tx:t};
+  drawSplit();
+}
+function drawSplit(){
+  const f=S.f,total=Math.abs(f.tx.a),share=total/(f.people.length+1);
+  sheet(`${head('Split payment')}
+  <div class="row" style="margin:4px 0 6px"><div class="ava" style="background:${colorFor(f.tx.n)}">${initials(f.tx.n)}</div><div class="grow"><div style="font-weight:700">${f.tx.n}</div><div class="sub">${f.tx.d} · ${money(total)}</div></div></div>
+  <div class="label">Split with</div>${CONTACTS.map(p=>`<div class="person ${f.people.includes(p)?'on':''}" data-a="spick" data-p="${p}"><div class="ava" style="background:${colorFor(p)};width:30px;height:30px;font-size:11px">${initials(p)}</div><span style="font-weight:600;font-size:14px">${p}</span><span class="tick">✓</span></div>`).join('')}
+  ${sum([['Total',money(total)],['People (incl. you)',f.people.length+1],['Each person pays',money(share)],...(f.tx.pts?[['Group shopping reward',`<span style="color:#b65406">+${Math.round(f.tx.pts/(f.people.length+1))} Honey pts each</span>`]]:[])])}
+  <button class="btn primary full" style="margin-top:12px" data-a="dosplit">${f.people.length?`Request ${money(share)} from ${f.people.length} ${f.people.length>1?'people':'person'}`:'Pick at least one person'}</button>`);
+}
+function openMoney(kind){
+  S.f={amt:'',speed:'standard',kind};
+  drawMoney();
+}
+function drawMoney(){
+  const f=S.f,add=f.kind==='add';
+  sheet(`${head(add?'Add money':'Transfer to bank')}
+  <div class="amtbox">$<input id="famt" type="number" inputmode="decimal" placeholder="0" value="${f.amt}"></div>
+  <div class="sub" style="text-align:center">${add?'To your PayPal Cash':`From PayPal Cash · ${money(S.paypal)} available`}</div>
+  <div class="label">${add?'From':'To'}</div>
+  <div class="person on"><div class="ava" style="background:#2b3a67;border-radius:10px;width:30px;height:30px;font-size:11px">B</div><div><div style="font-weight:600;font-size:14px">Chequing ••4821</div><div class="sub">Linked bank account</div></div><span class="tick">✓</span></div>
+  ${add?'':`<div class="label">Speed</div>
+  <div class="person ${f.speed==='standard'?'on':''}" data-a="speed" data-v="standard"><div><div style="font-weight:600;font-size:14px">Standard</div><div class="sub">1–3 business days</div></div><span class="tick">✓</span></div>
+  <div class="person ${f.speed==='instant'?'on':''}" data-a="speed" data-v="instant"><div><div style="font-weight:600;font-size:14px">Instant</div><div class="sub">Arrives in minutes</div></div><span class="tick">✓</span></div>`}
+  <button class="btn primary full" style="margin-top:16px" data-a="domoney">${add?'Add money':'Transfer'}</button>`);
+}
+function openXoomReview(){
+  const amt=Number(S.send)||0; if(amt<=0){toast('Enter an amount to send');return}
+  const bal=S.xsrc==='Venmo'?S.venmo:S.paypal;
+  if(amt>bal){toast(`Not enough in your ${srcName(S.xsrc)}`);return}
+  const R=RATES[S.cur];
+  sheet(`${head('Review transfer')}
+  <div style="text-align:center;margin:8px 0"><div class="badge" style="background:var(--xoom);width:48px;height:48px;margin:0 auto;font-size:20px">X</div><div style="font-weight:700;margin-top:8px">Mom, ${R.c}</div><div class="sub">Bank deposit</div></div>
+  ${sum([['You send',money(amt)+' USD'],['Exchange rate','1 USD = '+R.r+' '+S.cur],['They receive',S.cur+' '+Math.round(amt*R.r).toLocaleString()],['Pay with',srcName(S.xsrc)],['Arrives','Within minutes']])}
+  <button class="btn full" style="margin-top:12px;background:var(--xoom);color:#fff" data-a="xconfirm">Send ${money(amt)}</button>`);
+}
+function openBuy(i){
+  const p=PRODUCTS[i],pts=Math.round(p.p*3); S.f={i};
+  sheet(`${head('Checkout')}
+  <div class="row" style="margin:4px 0"><div class="ava" style="background:${colorFor(p.b)};border-radius:12px">${p.b[0]}</div><div class="grow"><div class="sub">${p.b}</div><div style="font-weight:700" class="ellip">${p.n}</div></div></div>
+  ${sum([['Price',money(p.was)],['Honey coupon '+p.code,'−'+money(p.was-p.p)],['Total',money(p.p)],['Pay with','PayPal Cash'],['You’ll earn',`<span style="color:#b65406">+${pts} Honey points</span>`]])}
+  <button class="ppbtn" style="width:100%;padding:13px;font-size:15px;margin-top:12px" data-a="buyconfirm">Pay ${money(p.p)} with PayPal</button>`);
+}
+function openBizPay(k){
+  S.f={k};
+  const wallet=k==='PayPal'||k==='Venmo', dev=k==='Apple Pay'||k==='Google Pay';
+  sheet(`${head(k==='Cards'?'Card payment':k)}
+  <div class="sub" style="text-align:center;margin-top:4px">Northwind Outfitters</div><div style="text-align:center;font-size:32px;font-weight:800">$128.00</div>
+  ${wallet?`${sum([['Signed in as','Alex R. · PayPal Plus'],['Pay with',srcName(k)],['Card details needed','None']])}`
+   :dev?`<div class="faceid">☺</div><div class="sub" style="text-align:center">Double-click to confirm with Face ID</div>`
+   :sum([['Card','Visa ••6411 (saved)'],['Billing','Same as shipping']])}
+  <button class="paybtn" style="border-radius:12px;padding:13px;${k==='PayPal'?'background:#ffc439;color:#13284f':k==='Venmo'?'background:#1a8cff;color:#fff':dev?'background:#000;color:#fff':`background:${S.brand};color:#fff`}" data-a="bizconfirm">${dev?'Confirm':'Pay $128.00'}</button>`);
+}
+function openSetting(name){
+  const rows={'Personal info':[['Name','Alex R.'],['Email','alex.r@example.com'],['Phone','(555) 010-2244']],
+   'Login and security':[['Password','Last changed 3 months ago'],['2-step verification','On'],['Passkeys','1 device']],
+   'Payments and banks':[['Chequing ••4821','Preferred'],['Visa ••6411','Backup'],['Linked apps','PayPal, Venmo, Xoom, Honey, Braintree']],
+   'Notifications':[['Payments','Push + email'],['Droplist price drops','Push'],['Subscription renewals','3 days before'],['Xoom transfers','Push + SMS']],
+   'Help and contact':[['Message us','Typical reply in 5 min'],['Resolution Center','No open cases'],['Phone','24/7']]}[name];
+  sheet(`${head(name)}${sum(rows)}<div class="sub" style="text-align:center;margin-top:10px">One PayPal Plus account across PayPal, Venmo, Xoom and Honey</div>`);
+}
+
+function drawGPay(){
+  const f=S.f;
+  sheet(`${head('Settle up')}<div style="text-align:center;margin:6px 0"><div class="ava" style="background:${colorFor(f.who)};width:52px;height:52px;margin:0 auto">${initials(f.who)}</div><div style="font-weight:700;margin-top:8px">Pay ${f.who}</div><div style="font-size:32px;font-weight:800">${money(f.amt)}</div></div>
+  <div class="label">Pay with</div>${['Venmo','PayPal'].map(k=>{const bal=k==='PayPal'?S.paypal:S.venmo;return `<div class="person ${f.src===k?'on':''}" data-a="gsrc" data-s="${k}"><div class="badge" style="background:${SVC[k].c}">${SVC[k].l}</div><div><div style="font-weight:600;font-size:14px">${srcName(k)}</div><div class="sub">${money(bal)} available</div></div><span class="tick">✓</span></div>`}).join('')}
+  <button class="btn primary full" style="margin-top:14px" data-a="gpayconfirm">Pay ${money(f.amt)}</button>`);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const biz=S.mode==='business';
+  $('screen').classList.toggle('business',biz);
+  $('header').innerHTML=`<div class="brand">PayPal <span class="plus">Plus</span>${biz?'<small>Business · Braintree + Honey deals</small>':''}</div>
+   <button class="iconbtn" data-a="search" aria-label="Search">${I.search}</button>
+   <button class="iconbtn" data-a="notifs" aria-label="Notifications">${I.bell}<span class="dot"></span></button>
+   <button class="avatar" data-a="menu" aria-label="Switch account">${biz?'NO':'AR'}</button>`;
+  const tabs=biz?[['dash','Dashboard',I.dash],['checkout','Checkout',I.cart],['honey','Honey deals',I.tag],['payouts','Payouts',I.bank]]
+                 :[['home','Home',I.home],['wallet','Wallet',I.wallet],['activity','Activity',I.act],['more','More',I.more]];
+  const cur=biz?S.bizTab:S.tab;
+  $('nav').innerHTML=tabs.map(([k,l,ic])=>`<button class="${cur===k?'on':''}" data-a="tab" data-t="${k}">${ic}${l}</button>`).join('');
+  const fn=biz?{dash:bizDash,checkout:bizCheckout,honey:bizHoney,payouts:bizPayouts}[S.bizTab]
+             :{home:screenHome,wallet:screenWallet,activity:screenActivity,more:screenMore}[S.tab];
+  $('main').innerHTML=fn();
+}
+function rerender(keepScroll=true){const m=$('main'),y=m.scrollTop;render();if(keepScroll)m.scrollTop=y;else m.scrollTop=0}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]'); if(!el) return;
+  if(el.classList.contains('overlay') && e.target.closest('[data-stop]')) return;
+  const d=el.dataset;
+  switch(d.a){
+    case 'tab': if(S.mode==='business') S.bizTab=d.t; else { if(d.t==='activity'&&S.tab==='activity') S.gOpen=null; S.tab=d.t; } rerender(false); break;
+    case 'go': S.tab=d.t; rerender(false); break;
+    case 'svc': S.svc=d.s; S.tab='home'; rerender(false); break;
+    case 'menu': openMenu(); break;
+    case 'notifs': openNotifs(); break;
+    case 'close': closeLayer(); break;
+    case 'mode': S.mode=d.v; closeLayer(); rerender(false); toast(d.v==='business'?'Switched to Business · Braintree':'Switched to Personal'); break;
+    case 'search': S.tab='activity'; S.actSeg='tx'; S.mode='personal'; rerender(false); setTimeout(()=>$('q')&&$('q').focus(),50); break;
+    case 'send': S.f={to:'',amt:'',note:'',src:'PayPal'}; openSendReq('send'); break;
+    case 'request': S.f={to:'',amt:'',note:''}; openSendReq('request'); break;
+    case 'fto': readFlow(); S.f.to=d.p; openSendReq(S.f.mode); break;
+    case 'fsrc': readFlow(); S.f.src=d.s; openSendReq('send'); break;
+    case 'sendback': openSendReq('send'); break;
+    case 'sendreview': { readFlow(); const f=S.f; if(!validFlow(f.src==='PayPal'?S.paypal:S.venmo)) break;
+      sheet(`${head('Review','sendback')}<div style="text-align:center;margin:6px 0"><div class="ava" style="background:${colorFor(f.to)};width:52px;height:52px;margin:0 auto">${initials(f.to)}</div><div style="font-weight:700;margin-top:8px">${f.to}</div></div>
+      ${sum([['Amount',money(Number(f.amt))],['For',f.note||'—'],['From',srcName(f.src)],['Fee','None']])}
+      <button class="btn primary full" style="margin-top:12px" data-a="sendconfirm">Send ${money(Number(f.amt))} now</button>`); break; }
+    case 'sendconfirm': { const f=S.f,a=Number(f.amt);
+      if(f.src==='PayPal') S.paypal-=a; else S.venmo-=a;
+      S.txns.unshift({n:f.to,s:f.src,d:f.note||'Payment',day:'Today',a:-a});
+      success('Money sent',[`${money(a)} to ${f.to}`,`From your ${srcName(f.src)}`]); break; }
+    case 'doreq': { readFlow(); const f=S.f; if(!validFlow()) break; const a=Number(f.amt);
+      S.txns.unshift({n:f.to,s:'Venmo',d:'Request · '+(f.note||'Payment'),day:'Today',a:a,pending:true});
+      success('Request sent',[`${f.to} was asked for ${money(a)}`,'They can pay with PayPal or Venmo'],'#1a8cff'); break; }
+    case 'split': openSplit(d.n); break;
+    case 'spick': { const f=S.f; f.people=f.people.includes(d.p)?f.people.filter(x=>x!==d.p):[...f.people,d.p]; drawSplit(); break; }
+    case 'dosplit': { const f=S.f; if(!f.people.length){toast('Pick at least one person');break}
+      const share=Math.round(Math.abs(f.tx.a)/(f.people.length+1)*100)/100;
+      S.groups.unshift({name:f.tx.n+' split',members:[...f.people],log:[{t:'exp',what:f.tx.d,amt:Math.abs(f.tx.a),by:'You',part:['You',...f.people],day:'Today',pts:f.tx.pts||0}]}); S.gOpen=null;
+      success('Split requested',[`${f.people.join(', ')} ${f.people.length>1?'each owe':'owes'} you ${money(share)}`,'Track it in Activity → Shared groups'],'#1a8cff'); break; }
+    case 'addmoney': openMoney('add'); break;
+    case 'tobank': openMoney('bank'); break;
+    case 'speed': readFlow(); S.f.speed=d.v; drawMoney(); break;
+    case 'domoney': { readFlow(); const f=S.f,a=Number(f.amt); if(!(a>0)){toast('Enter an amount');break}
+      if(f.kind==='add'){S.paypal+=a; success('Money added',[`${money(a)} from Chequing ••4821`,`New PayPal Cash: ${money(S.paypal)}`]);}
+      else { if(a>S.paypal){toast('Not enough in your PayPal Cash');break} S.paypal-=a;
+        success('Transfer started',[`${money(a)} to Chequing ••4821`,f.speed==='instant'?'Arrives in minutes':'Arrives in 1–3 business days']); }
+      break; }
+    case 'cur': S.cur=d.c; rerender(); break;
+    case 'xsend': openXoomReview(); break;
+    case 'xconfirm': {
+      const amt=Number(S.send)||0, R=RATES[S.cur], rec=Math.round(amt*R.r).toLocaleString();
+      if(S.xsrc==='Venmo')S.venmo-=amt;else S.paypal-=amt; S.transfers.unshift({n:'Mom, '+R.c,d:'In progress · arrives in minutes',a:`${S.cur} ${rec}`});
+      S.txns.unshift({n:'Mom · '+R.c,s:'Xoom',d:`Sent ${S.cur} ${rec} · from ${srcName(S.xsrc)}`,day:'Today',a:-amt});
+      success('Transfer on its way',[`${money(amt)} USD → ${S.cur} ${rec}`,`Paid with your ${srcName(S.xsrc)}`],'#0f8f8a'); break; }
+    case 'buy': openBuy(d.i); break;
+    case 'buyconfirm': {
+      const p=PRODUCTS[S.f.i], pts=Math.round(p.p*3);
+      if(p.p>S.paypal){toast('Not enough in your PayPal Cash');break}
+      S.paypal-=p.p; S.points+=pts; S.txns.unshift({n:p.b,s:'PayPal',d:p.n,day:'Today',a:-p.p,pts});
+      success('Order placed',[`Paid ${money(p.p)} with PayPal`,`+${pts} Honey points added · ${S.points.toLocaleString()} total`],'#f07a1a'); break; }
+    case 'actseg': S.actSeg=d.v; S.gOpen=null; rerender(false); break;
+    case 'filter': S.actFilter=d.v; rerender(); break;
+    case 'remind': toast(`Reminder sent to ${d.n}`); break;
+    case 'opengroup': S.gOpen=Number(d.g); rerender(false); break;
+    case 'closegroup': S.gOpen=null; rerender(false); break;
+    case 'addexp': { const g=S.groups[S.gOpen]; S.f={what:'',amt:'',by:'You',part:['You',...g.members],honey:false}; drawExp(); break; }
+    case 'eby': readExp(); S.f.by=d.p; drawExp(); break;
+    case 'epart': readExp(); S.f.part=S.f.part.includes(d.p)?S.f.part.filter(x=>x!==d.p):[...S.f.part,d.p]; drawExp(); break;
+    case 'saveexp': { readExp(); const f=S.f,a=Number(f.amt);
+      if(!f.what.trim()){toast('Say what the expense was');break}
+      if(!(a>0)){toast('Enter an amount');break}
+      if(f.part.length<2){toast('Split between at least 2 people');break}
+      const pts=f.honey?Math.round(a*3):0; S.groups[S.gOpen].log.push({t:'exp',what:f.what.trim(),amt:a,by:f.by,part:[...f.part],day:'Today',pts});
+      if(pts&&f.part.includes('You')) S.points+=Math.round(pts/f.part.length);
+      closeLayer(); rerender(); toast(`${f.what.trim()} added · ${money(a/f.part.length)} each${pts?' · +'+Math.round(pts/f.part.length)+' Honey pts each':''}`); break; }
+    case 'addperson': drawAddPerson(); break;
+    case 'dopadd': S.groups[S.gOpen].members.push(d.p); closeLayer(); rerender(); toast(`${d.p} added to the group`); break;
+    case 'gpaid': { const g=S.groups[S.gOpen],b=gbal(g,d.m); g.log.push({t:'settle',who:d.m,dir:'in',amt:b,day:'Today'}); rerender(); toast(`${d.m} marked as paid · ${money(b)}`); break; }
+    case 'gpay': { const g=S.groups[S.gOpen],b=-gbal(g,d.m); S.f={who:d.m,amt:b,src:'Venmo'}; drawGPay(); break; }
+    case 'gsrc': S.f.src=d.s; drawGPay(); break;
+    case 'gpayconfirm': { const f=S.f,g=S.groups[S.gOpen],bal=f.src==='PayPal'?S.paypal:S.venmo;
+      if(f.amt>bal){toast('Not enough in that balance');break}
+      if(f.src==='PayPal')S.paypal-=f.amt;else S.venmo-=f.amt;
+      g.log.push({t:'settle',who:f.who,dir:'out',amt:f.amt,day:'Today'});
+      S.txns.unshift({n:f.who,s:f.src,d:g.name+' · settle up',day:'Today',a:-f.amt});
+      success('Settled up',[`${money(f.amt)} paid to ${f.who}`,`${g.name} · from your ${srcName(f.src)}`],'#1a8cff'); break; }
+    case 'moreseg': S.moreSeg=d.v; rerender(false); break;
+    case 'sub': S.subs[d.i].on=!S.subs[d.i].on; S.subs[d.i].soon=false; rerender(); toast(`${S.subs[d.i].n} ${S.subs[d.i].on?'resumed':'paused'}`); break;
+    case 'newgroup': S.newGroup={name:'',people:[],what:'',amt:''}; openNewGroup(); break;
+    case 'pick': {
+      saveGroupFields(); const g=S.newGroup;
+      g.people=g.people.includes(d.p)?g.people.filter(x=>x!==d.p):[...g.people,d.p]; openNewGroup(); break; }
+    case 'creategroup': {
+      saveGroupFields(); const g=S.newGroup;
+      if(!g.name.trim()){toast('Give the group a name');break}
+      if(!g.people.length){toast('Add at least one person');break}
+      const share=g.amt?Math.round(Number(g.amt)/(g.people.length+1)*100)/100:0;
+      S.groups.unshift({name:g.name.trim(),members:[...g.people],log:share?[{t:'exp',what:g.what.trim()||'First expense',amt:Number(g.amt),by:'You',part:['You',...g.people],day:'Today'}]:[]});
+      closeLayer(); S.mode='personal'; S.tab='activity'; S.actSeg='groups'; S.gOpen=0; rerender(false);
+      toast(share?`Group created · each person owes ${money(share)}`:'Group created'); break; }
+    case 'brand': S.brand=d.c; rerender(); break;
+    case 'corners': S.corners=d.v; rerender(); break;
+    case 'method': S.methods[d.k]=!S.methods[d.k]; rerender(); break;
+    case 'pay': openBizPay(d.k); break;
+    case 'bizconfirm': { const k=S.f.k;
+      if(k==='PayPal'){S.paypal-=128;S.txns.unshift({n:'Northwind Outfitters',s:'PayPal',d:'Online order',day:'Today',a:-128});}
+      if(k==='Venmo'){S.venmo-=128;S.txns.unshift({n:'Northwind Outfitters',s:'Venmo',d:'Online order',day:'Today',a:-128});}
+      success('Payment complete',[`$128.00 paid to Northwind with ${k}`, k==='PayPal'||k==='Venmo'?'Shows up in the shopper’s PayPal Plus activity':'Settles to the merchant through Braintree']); break; }
+    case 'setting': openSetting(d.n); break;
+    case 'keepsub': { const s=S.subs[d.i]; s.soon=false; rerender(); toast(`${s.n} will renew ${s.next}`); break; }
+    case 'cancelsub': { const s=S.subs[d.i]; s.on=false; s.soon=false; success('Subscription cancelled',[`${s.n} won’t charge you ${s.next}`,`That saves you ${money(s.p*12)} a year`]); break; }
+    case 'gosubs': closeLayer(); S.mode='personal'; S.tab='more'; S.moreSeg='subs'; rerender(false); break;
+    case 'gohoney': closeLayer(); S.mode='personal'; S.tab='home'; S.svc='Honey'; rerender(false); break;
+    case 'gogroups': S.tab='activity'; S.actSeg='groups'; S.gOpen=null; rerender(false); break;
+    case 'venmoabroad': S.xsrc='Venmo'; S.svc='Xoom'; S.tab='home'; rerender(false); toast('Paying with your Venmo balance'); break;
+    case 'xsrc': S.xsrc=d.s; rerender(); break;
+    case 'interest': S.interests=S.interests.includes(d.v)?S.interests.filter(x=>x!==d.v):[...S.interests,d.v]; rerender(); break;
+    case 'activate': { const dl=S.deals[d.i]; dl.act=!dl.act; rerender(); if(dl.act) toast(`Applies automatically when you pay with PayPal at ${dl.m}`); break; }
+    case 'ehoney': readExp(); S.f.honey=!S.f.honey; drawExp(); break;
+    case 'dpct': readDeal(); S.dform.pct=Number(d.v); rerender(); break;
+    case 'dcat': readDeal(); S.dform.cat=d.v; rerender(); break;
+    case 'daud': readDeal(); S.dform.aud=d.v; rerender(); break;
+    case 'publishdeal': { readDeal(); const f=S.dform;
+      S.deals.unshift({m:'Northwind Outfitters',cat:f.cat,t:`${f.pct}% off ${f.what.trim()||'your next order'}`,mine:true,views:0,red:0,aud:f.aud==='Everyone'?'Everyone':f.aud+' customers',act:false});
+      if(!S.interests.includes(f.cat)) S.interests.push(f.cat);
+      success('Deal live on Honey',[`Shown to Honey members interested in ${f.cat}`,'Switch to Personal → Honey to see it'],'#f07a1a'); break; }
+    case 'bell': { const p=PRODUCTS[d.i]; p.al=!p.al; rerender(); toast(p.al?`We'll notify you when ${p.n.toLowerCase()} go on sale or get a coupon`:'Alerts off for this item'); break; }
+    case 'paycur': S.payCur=d.v; rerender(); break;
+  }
+});
+function saveGroupFields(){const g=S.newGroup;if($('gname'))g.name=$('gname').value;if($('gwhat'))g.what=$('gwhat').value;if($('gamt'))g.amt=$('gamt').value}
+document.addEventListener('input',e=>{
+  if(e.target.id==='famt') fitAmt();
+  if(e.target.id==='sendAmt'){S.send=e.target.value;const R=RATES[S.cur];$('recv').textContent=((Number(S.send)||0)*R.r).toLocaleString('en-US',{maximumFractionDigits:0})}
+  if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;rerender();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}
+});
+render();
+</script>
+</body>
+</html>
